@@ -23,6 +23,8 @@
   "action.submit": "Submit",
   "action.vote": "Vote for this idea",
   "action.voted": "Voted!",
+  "adminlogin.text": "This page is for administrators. Regular users should use the Sign in button on the main page.",
+  "adminlogin.title": "Administrator login",
   "editor.markdownmode": "Switch to markdown editor",
   "editor.richtextmode": "Switch to rich text editor",
   "enum.poststatus.completed": "Completed",

@@ -82,6 +82,7 @@ func User() web.MiddlewareFunc {
 					if redirectTarget != "" &&
 						redirectTarget != "/" &&
 						!strings.HasPrefix(redirectTarget, "/signin") &&
+						!strings.HasPrefix(redirectTarget, "/admin-login") &&
 						!strings.HasPrefix(redirectTarget, "/signout") {
 						return c.Redirect("/signin?redirect=" + url.QueryEscape(redirectTarget))
 					}

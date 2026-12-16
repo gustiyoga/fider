@@ -23,6 +23,8 @@
   "action.submit": "Kirim",
   "action.vote": "Beri suara untuk saran ini",
   "action.voted": "Sudah memberi suara!",
+  "adminlogin.text": "Halaman ini khusus administrator. Pengguna biasa silakan gunakan tombol Masuk di halaman utama.",
+  "adminlogin.title": "Login administrator",
   "editor.markdownmode": "Beralih ke editor markdown",
   "editor.richtextmode": "Beralih ke editor teks kaya",
   "enum.poststatus.completed": "Selesai",

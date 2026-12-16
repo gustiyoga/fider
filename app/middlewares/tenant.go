@@ -121,6 +121,7 @@ func CheckTenantPrivacy() web.MiddlewareFunc {
 				if strings.HasPrefix(cleanPath, "/") &&
 					cleanPath != "/" &&
 					!strings.HasPrefix(cleanPath, "/signin") &&
+					!strings.HasPrefix(cleanPath, "/admin-login") &&
 					!strings.HasPrefix(cleanPath, "/signout") &&
 					!strings.Contains(cleanPath, "..") {
 						redirectTarget = cleanPath

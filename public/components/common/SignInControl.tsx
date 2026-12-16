@@ -5,11 +5,14 @@ import { SocialSignInButton, Form, Button, Input, Message } from "@fider/compone
 import { Divider } from "@fider/components/layout"
 import { device, actions, Failure, isCookieEnabled } from "@fider/services"
 import { useFider } from "@fider/hooks"
+import { getPrimaryOAuthProvider } from "@fider/services/oauth"
 import { Trans } from "@lingui/react/macro"
 import { i18n } from "@lingui/core"
 
 interface SignInControlProps {
   useEmail: boolean
+  /** Show every sign in method (email + all providers), even when the site only uses a single OAuth provider. Used by the admin login page. */
+  showAllMethods?: boolean
   redirectTo?: string
   onSubmit?: () => void
   signInButtonText?: string
@@ -24,6 +27,9 @@ enum EmailSigninStep {
 
 export const SignInControl: React.FunctionComponent<SignInControlProps> = (props) => {
   const fider = useFider()
+  // When the only sign in method is a single custom OAuth provider (Tutorio), hide the email form: admins use /admin-login
+  const oauthOnly = !props.showAllMethods && !!getPrimaryOAuthProvider(fider.settings.oauth)
+  const useEmail = props.useEmail && !oauthOnly
   const [showEmailForm, setShowEmailForm] = useState(fider.session.tenant ? fider.session.tenant.isEmailAuthAllowed : true)
   const [email, setEmail] = useState("")
   const [emailSignInStep, setEmailSignInStep] = useState(EmailSigninStep.EnterEmail)
@@ -205,11 +211,11 @@ export const SignInControl: React.FunctionComponent<SignInControlProps> = (props
               </React.Fragment>
             ))}
           </div>
-          {props.useEmail && <Divider />}
+          {useEmail && <Divider />}
         </>
       )}
 
-      {props.useEmail &&
+      {useEmail &&
         (showEmailForm ? (
           <div className="pt-3">
             <Form error={error} autoComplete="on" onSubmit={handleFormSubmit}>
