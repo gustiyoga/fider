@@ -117,6 +117,7 @@ func routes(r *web.Engine) *web.Engine {
 	r.Use(middlewares.BlockPendingTenants())
 
 	r.Get("/signin", handlers.SignInPage())
+	r.Get("/admin-login", handlers.AdminLoginPage())
 	r.Get("/signin/complete", handlers.CompleteSignInProfilePage())
 	r.Get("/not-invited", handlers.NotInvitedPage())
 	r.Get("/access-denied", handlers.AccessDeniedPage())
@@ -137,10 +138,15 @@ func routes(r *web.Engine) *web.Engine {
 	// Block if it's private tenant with unauthenticated user
 	r.Use(middlewares.CheckTenantPrivacy())
 
-	r.Get("/", handlers.Index())
-	r.Get("/roadmap", handlers.RoadmapPage())
-	r.Get("/posts/:number", handlers.PostDetails())
-	r.Get("/posts/:number/:slug", handlers.PostDetails())
+	// Public pages: anonymous visitors are silently checked once against the single custom OAuth provider
+	publicPages := r.Group()
+	{
+		publicPages.Use(middlewares.SilentSignIn())
+		publicPages.Get("/", handlers.Index())
+		publicPages.Get("/roadmap", handlers.RoadmapPage())
+		publicPages.Get("/posts/:number", handlers.PostDetails())
+		publicPages.Get("/posts/:number/:slug", handlers.PostDetails())
+	}
 
 	ui := r.Group()
 	{

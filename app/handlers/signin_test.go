@@ -822,6 +822,33 @@ func TestSignInPageHandler_PrivateTenant_UnauthenticatedUser(t *testing.T) {
 	Expect(code).Equals(http.StatusOK)
 }
 
+func TestAdminLoginPageHandler_UnauthenticatedUser(t *testing.T) {
+	RegisterT(t)
+
+	server := mock.NewServer()
+	code, response := server.
+		OnTenant(mock.DemoTenant).
+		WithURL("http://demo.test.fider.io/admin-login").
+		Execute(handlers.AdminLoginPage())
+
+	Expect(code).Equals(http.StatusOK)
+	Expect(response.Header().Get("X-Robots-Tag")).Equals("noindex")
+}
+
+func TestAdminLoginPageHandler_AuthenticatedUser(t *testing.T) {
+	RegisterT(t)
+
+	server := mock.NewServer()
+	code, response := server.
+		OnTenant(mock.DemoTenant).
+		AsUser(mock.AryaStark).
+		WithURL("http://demo.test.fider.io/admin-login").
+		Execute(handlers.AdminLoginPage())
+
+	Expect(code).Equals(http.StatusTemporaryRedirect)
+	Expect(response.Header().Get("Location")).Equals("http://demo.test.fider.io")
+}
+
 func TestVerifySignInCodeHandler_InvalidCode(t *testing.T) {
 	RegisterT(t)
 

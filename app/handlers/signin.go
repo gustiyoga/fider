@@ -35,6 +35,23 @@ func SignInPage() web.HandlerFunc {
 	}
 }
 
+// AdminLoginPage renders the admin login page, which offers every sign in method (including email).
+// The public sign in modal only shows the single OAuth provider when one is configured, so admins sign in here.
+func AdminLoginPage() web.HandlerFunc {
+	return func(c *web.Context) error {
+		c.Response.Header().Add("X-Robots-Tag", "noindex")
+
+		if c.IsAuthenticated() {
+			return c.Redirect(c.BaseURL())
+		}
+
+		return c.Page(http.StatusOK, web.Props{
+			Page:  "SignIn/AdminLogin.page",
+			Title: "Administrator login",
+		})
+	}
+}
+
 // CompleteSignInProfilePage renders the complete profile page for code flow
 func CompleteSignInProfilePage() web.HandlerFunc {
 	return func(c *web.Context) error {
@@ -466,6 +483,9 @@ func SignOut() web.HandlerFunc {
 			}
 		}
 		c.RemoveCookie(web.CookieAuthName)
+		// Clear the silent sign in guard so the next public page load tries again: a user who is
+		// still signed in to the OAuth provider (Tutorio) is signed straight back in.
+		c.RemoveCookie(web.CookieSilentSignInName)
 		return c.Redirect("/")
 	}
 }

@@ -21,6 +21,8 @@ type GetOAuthAuthorizationURL struct {
 	SessionIDHash string // hash of the browser session ID; the state travels via the provider
 	// Code is optional, used to store code of the draft post in the state that is passed through the OAuth flow
 	Code string
+	// Prompt is optional, sent as the OIDC "prompt" parameter (e.g. "none" for a silent sign in)
+	Prompt string
 
 	Result string
 }
