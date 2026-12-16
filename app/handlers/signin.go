@@ -483,6 +483,8 @@ func SignOut() web.HandlerFunc {
 			}
 		}
 		c.RemoveCookie(web.CookieAuthName)
+		// Don't silently sign the user back in for the rest of this browser session
+		c.AddCookie(web.CookieSilentSignInName, "signedout", time.Time{})
 		return c.Redirect("/")
 	}
 }

@@ -542,6 +542,11 @@ func SignInByOAuth() web.HandlerFunc {
 			Redirect:      redirect,
 			SessionIDHash: hashSessionID(c.SessionID()),
 		}
+		if c.QueryParam("silent") == "1" {
+			// Silent sign in: the provider answers without showing any UI. If the user isn't signed in
+			// there it returns an error (e.g. login_required) and OAuthCallback sends them back as a guest.
+			authURL.Prompt = "none"
+		}
 		if err := bus.Dispatch(c, authURL); err != nil {
 			return c.Failure(err)
 		}

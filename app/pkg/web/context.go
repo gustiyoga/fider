@@ -60,6 +60,10 @@ const CookieSessionName = "user_session_id"
 // CookieAuthName is the name of the cookie that holds the Authentication Token
 const CookieAuthName = "auth"
 
+// CookieSilentSignInName marks that a silent OAuth sign in was already attempted (value "1", short lived)
+// or that the user signed out (value "signedout", browser session), so it isn't attempted again.
+const CookieSilentSignInName = "__fider_silent_signin"
+
 // CookieSignUpAuthName is the name of the cookie that holds the temporary Authentication Token
 const CookieSignUpAuthName = "__signup_auth"
 
