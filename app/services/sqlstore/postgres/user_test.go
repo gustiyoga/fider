@@ -322,10 +322,11 @@ func TestUserStorage_DefaultUserSettings(t *testing.T) {
 	Expect(err).IsNil()
 
 	Expect(getSettings.Result).Equals(map[string]string{
-		enum.NotificationEventNewPost.UserSettingsKeyName:      enum.NotificationEventNewPost.DefaultSettingValue,
-		enum.NotificationEventMention.UserSettingsKeyName:      enum.NotificationEventMention.DefaultSettingValue,
-		enum.NotificationEventNewComment.UserSettingsKeyName:   enum.NotificationEventNewComment.DefaultSettingValue,
-		enum.NotificationEventChangeStatus.UserSettingsKeyName: enum.NotificationEventChangeStatus.DefaultSettingValue,
+		enum.NotificationEventNewPost.UserSettingsKeyName:          enum.NotificationEventNewPost.DefaultSettingValue,
+		enum.NotificationEventMention.UserSettingsKeyName:          enum.NotificationEventMention.DefaultSettingValue,
+		enum.NotificationEventNewComment.UserSettingsKeyName:       enum.NotificationEventNewComment.DefaultSettingValue,
+		enum.NotificationEventChangeStatus.UserSettingsKeyName:     enum.NotificationEventChangeStatus.DefaultSettingValue,
+		enum.NotificationEventAwaitingApproval.UserSettingsKeyName: enum.NotificationEventAwaitingApproval.DefaultSettingValue,
 	})
 
 	err = bus.Dispatch(aryaStarkCtx, getSettings)
@@ -333,6 +334,7 @@ func TestUserStorage_DefaultUserSettings(t *testing.T) {
 	Expect(getSettings.Result).Equals(map[string]string{
 		enum.NotificationEventChangeStatus.UserSettingsKeyName: enum.NotificationEventChangeStatus.DefaultSettingValue,
 		enum.NotificationEventMention.UserSettingsKeyName:      enum.NotificationEventMention.DefaultSettingValue,
+		enum.NotificationEventNewComment.UserSettingsKeyName:   enum.NotificationEventNewComment.DefaultSettingValue,
 	})
 }
 
@@ -356,6 +358,7 @@ func TestUserStorage_SaveGetUserSettings(t *testing.T) {
 		enum.NotificationEventNewPost.UserSettingsKeyName:      "0",
 		enum.NotificationEventChangeStatus.UserSettingsKeyName: "1",
 		enum.NotificationEventMention.UserSettingsKeyName:      enum.NotificationEventMention.DefaultSettingValue,
+		enum.NotificationEventNewComment.UserSettingsKeyName:   enum.NotificationEventNewComment.DefaultSettingValue,
 	})
 
 	err = bus.Dispatch(aryaStarkCtx, &cmd.UpdateCurrentUserSettings{Settings: nil})
@@ -442,6 +445,22 @@ func TestUserStorage_BlockUser(t *testing.T) {
 	err = bus.Dispatch(demoTenantCtx, &cmd.UnblockUser{UserID: userID}, getUser)
 	Expect(err).IsNil()
 	Expect(getUser.Result.Status).Equals(enum.UserActive)
+}
+
+func TestUserStorage_RotateUserSecurityStamp(t *testing.T) {
+	SetupDatabaseTest(t)
+	defer TeardownDatabaseTest()
+
+	getJon := &query.GetUserByID{UserID: 1, TenantID: demoTenant.ID}
+	getArya := &query.GetUserByID{UserID: 2, TenantID: demoTenant.ID}
+	err := bus.Dispatch(demoTenantCtx, getJon, getArya)
+	Expect(err).IsNil()
+	jonBefore, aryaBefore := getJon.Result.SecurityStamp, getArya.Result.SecurityStamp
+
+	err = bus.Dispatch(demoTenantCtx, &cmd.RotateUserSecurityStamp{UserID: 1}, getJon, getArya)
+	Expect(err).IsNil()
+	Expect(getJon.Result.SecurityStamp).NotEquals(jonBefore)
+	Expect(getArya.Result.SecurityStamp).Equals(aryaBefore)
 }
 
 func TestUserStorage_SearchUsers_ByLevel(t *testing.T) {

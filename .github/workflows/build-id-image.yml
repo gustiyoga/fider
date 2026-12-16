@@ -1,11 +1,11 @@
 name: build-id-image
 
-# Builds the custom Fider image (stock v0.40.0 + Indonesian locale) and pushes it to GHCR.
-# Triggered only by pushing a tag like v0.40.0-id1. Not run automatically anywhere yet.
+# Builds the custom Fider image (stock v0.42.0 + Indonesian locale) and pushes it to GHCR.
+# Triggered only by pushing a tag like v0.42.0-id1. Not run automatically anywhere yet.
 on:
   push:
     tags:
-      - "v0.40.0-id*"
+      - "v0.42.0-id*"
 
 permissions:
   contents: read
