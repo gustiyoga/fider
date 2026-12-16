@@ -17,6 +17,10 @@ import (
 // SilentSignInAttemptTTL is how long to wait before another silent sign in attempt.
 const SilentSignInAttemptTTL = 30 * time.Minute
 
+// SilentSignInLegacySignedOut is the guard value older builds set on sign out for the whole browser
+// session. It no longer blocks silent sign in; the next attempt overwrites it with the normal guard.
+const SilentSignInLegacySignedOut = "signedout"
+
 var nonBrowserRegex = regexp.MustCompile("(?i)(bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|monitor|uptime|kuma|headless|lighthouse|pingdom|curl/|wget|python-|go-http-client|okhttp|java/|libwww|httpclient)")
 
 // PrimaryOAuthProvider returns the provider when the only active sign in provider is a single
@@ -50,7 +54,7 @@ func SilentSignIn() web.MiddlewareFunc {
 			if !strings.Contains(c.Request.GetHeader("Accept"), "text/html") {
 				return next(c)
 			}
-			if _, err := c.Request.Cookie(web.CookieSilentSignInName); err == nil {
+			if guard, err := c.Request.Cookie(web.CookieSilentSignInName); err == nil && guard.Value != SilentSignInLegacySignedOut {
 				return next(c)
 			}
 

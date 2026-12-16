@@ -117,6 +117,27 @@ func TestSignOutHandler(t *testing.T) {
 	Expect(response.Header().Get("Set-Cookie")).ContainsSubstring("Max-Age=0; HttpOnly")
 }
 
+func TestSignOutHandler_ClearsSilentSignInGuard(t *testing.T) {
+	RegisterT(t)
+
+	server := mock.NewServer()
+	code, response := server.
+		WithURL("http://demo.test.fider.io/signout").
+		AddCookie(web.CookieAuthName, "some-value").
+		AddCookie(web.CookieSilentSignInName, "1").
+		Execute(handlers.SignOut())
+
+	Expect(code).Equals(http.StatusTemporaryRedirect)
+	cleared := false
+	for _, header := range response.Header().Values("Set-Cookie") {
+		Expect(strings.Contains(header, "signedout")).IsFalse()
+		if strings.HasPrefix(header, web.CookieSilentSignInName+"=;") && strings.Contains(header, "Max-Age=0") {
+			cleared = true
+		}
+	}
+	Expect(cleared).IsTrue()
+}
+
 func TestSignOutHandler_RevokesUserTokens(t *testing.T) {
 	RegisterT(t)
 

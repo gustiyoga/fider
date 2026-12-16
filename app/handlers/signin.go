@@ -483,8 +483,9 @@ func SignOut() web.HandlerFunc {
 			}
 		}
 		c.RemoveCookie(web.CookieAuthName)
-		// Don't silently sign the user back in for the rest of this browser session
-		c.AddCookie(web.CookieSilentSignInName, "signedout", time.Time{})
+		// Clear the silent sign in guard so the next public page load tries again: a user who is
+		// still signed in to the OAuth provider (Tutorio) is signed straight back in.
+		c.RemoveCookie(web.CookieSilentSignInName)
 		return c.Redirect("/")
 	}
 }
