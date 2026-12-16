@@ -269,11 +269,14 @@ func getOAuthAuthorizationURL(ctx context.Context, q *query.GetOAuthAuthorizatio
 	parameters.Add("scope", config.Scope)
 	parameters.Add("redirect_uri", fmt.Sprintf("%s/oauth/%s/callback", oauthBaseURL, q.Provider))
 	parameters.Add("response_type", "code")
+	if q.Prompt != "" {
+		parameters.Add("prompt", q.Prompt)
+	}
 
 	state, err := jwt.Encode(jwt.OAuthStateClaims{
-		Redirect:   q.Redirect,
-		Identifier: q.Identifier,
-		Code:       q.Code,
+		Redirect:      q.Redirect,
+		SessionIDHash: q.SessionIDHash,
+		Code:          q.Code,
 		Metadata: jwt.Metadata{
 			ExpiresAt: jwt.Time(time.Now().Add(10 * time.Minute)),
 		},

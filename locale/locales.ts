@@ -66,6 +66,9 @@ const locales: { [key: string]: Locale } = {
   id: {
     text: "Bahasa Indonesia",
   },
+  cs: {
+    text: "Czech",
+  },
 }
 
 export default locales

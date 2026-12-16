@@ -104,6 +104,7 @@ func (s Service) Init() {
 	bus.AddHandler(getAllUsersNames)
 	bus.AddHandler(searchUsers)
 	bus.AddHandler(rotateAllUserSecurityStamps)
+	bus.AddHandler(rotateUserSecurityStamp)
 
 	bus.AddHandler(createTenant)
 	bus.AddHandler(getFirstTenant)
@@ -128,6 +129,7 @@ func (s Service) Init() {
 	bus.AddHandler(saveVerificationKey)
 	bus.AddHandler(setKeyAsVerified)
 	bus.AddHandler(incrementVerificationAttempts)
+	bus.AddHandler(countRecentVerificationsByEmail)
 	bus.AddHandler(invalidateVerificationsByEmail)
 	bus.AddHandler(getPendingSignUpVerification)
 	bus.AddHandler(invalidatePreviousSignUpKeys)
